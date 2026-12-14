@@ -1,0 +1,176 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Atlas Agent 角色微动效 12/13</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f6f8;font:14px/1.6 -apple-system,"PingFang SC",sans-serif;color:#1a2330}
+main{width:1240px;margin:0 auto;padding:36px 0 60px}h1{font-size:24px;margin:0 0 4px}.meta{color:#6b7480;font-size:13px;margin:0 0 22px}
+h2{font-size:17px;margin:28px 0 10px}
+.row{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+.card{background:#fff;border:1px solid #dfe3e8;border-radius:10px;padding:16px 16px 14px;display:flex;flex-direction:column;gap:10px}
+.card b{font-size:15px}.stage{height:170px;display:grid;place-items:center;background:#fafbfc;border-radius:8px}
+.stage svg{width:120px;height:112px;overflow:visible}
+.pillrow{background:#f3f3f3;border-radius:6px;padding:10px;display:flex;justify-content:center;min-height:52px;align-items:center}
+.card p{margin:0;font-size:12.5px;color:#3c4654}.card .k{color:#6b7480}
+/* 入口 */
+.p{white-space:nowrap;height:32px;padding:0 14px 0 8px;border-radius:16px;background:#fff;box-shadow:inset 0 0 0 1px rgba(26,35,48,.1);display:inline-flex;align-items:center;gap:6px;font:600 13px/16px Manrope,-apple-system,sans-serif;position:relative;cursor:pointer;user-select:none}
+.p svg{width:26px;height:24px;overflow:visible;flex:none}.p em{font-style:normal;font-weight:500;color:#6b7480;margin-left:4px;font-variant-numeric:tabular-nums}
+.p .dot{position:absolute;right:-2px;top:-2px;width:8px;height:8px;border-radius:50%;background:#7036F0;box-shadow:0 0 0 2px #f3f3f3;transform:scale(0);transition:transform .25s cubic-bezier(.34,1.56,.64,1)}
+.p.done .dot{transform:scale(1)}
+/* 角色结构：body > eyes > ew（往哪看，左右眼错开）> es（移动时的拖影）> eye（眨眼）*/
+.ch .body,.ch .ew,.ch .es,.ch .eye,.ch .happy,.ch .happy path{transform-box:fill-box;transform-origin:50% 50%}
+.ch .body{transform-origin:50% 100%}
+.ch .happy path{transform:scaleY(0)}
+.ch .ew.r{animation-delay:40ms!important}           /* 右眼慢 40ms，像真的眼睛 */
+.ch .es.r{animation-delay:40ms!important}
+/* 1 平时 6s：双眨眼 → 快速往左瞟 → 往右上瞟 → 回正 → 单眨 → 往下看你一眼 */
+.s-idle .ew,.p.idle .ew{animation:idleLook 6s infinite}
+.s-idle .es,.p.idle .es{animation:idleSmear 6s infinite}
+.s-idle .eye,.p.idle .eye{animation:idleBlink 6s infinite}
+@keyframes idleLook{0%,14%{transform:translate(0,0);animation-timing-function:cubic-bezier(.2,.9,.2,1)}
+ 15.5%,30%{transform:translate(-28px,2px);animation-timing-function:cubic-bezier(.2,.9,.2,1)}
+ 31.5%,46%{transform:translate(26px,-10px);animation-timing-function:cubic-bezier(.2,.9,.2,1)}
+ 47.5%,69%{transform:translate(0,0);animation-timing-function:cubic-bezier(.2,.9,.2,1)}
+ 71%,84%{transform:translate(0,14px);animation-timing-function:cubic-bezier(.2,.9,.2,1)}
+ 86%,100%{transform:translate(0,0)}}
+@keyframes idleSmear{0%,14%,16.5%,30%,32.5%,46%,48.5%,69%,72%,84%,87%,100%{transform:scale(1,1)}
+ 14.8%,30.8%,46.8%{transform:scale(1.22,.84)}70%,85%{transform:scale(.88,1.12)}}
+@keyframes idleBlink{0%,6%,7.6%,8.6%,10.2%,56%,59.5%,100%{transform:scaleY(1)}
+ 6.8%,9.4%{transform:scaleY(.1)}57.6%{transform:scaleY(.08)}58.6%{transform:scaleY(1.08)}}
+/* 2 悬停：先快速眨一下，睁大，看向右边的文字；身体弹起 */
+.s-hover .body{animation:hop 1.6s cubic-bezier(.34,1.56,.64,1) infinite}
+.s-hover .eye{animation:hoverEye 1.6s infinite}
+.s-hover .ew{animation:hoverLook 1.6s infinite cubic-bezier(.34,1.56,.64,1)}
+.p.idle.hov .body{animation:hop .45s cubic-bezier(.34,1.56,.64,1) both}
+.p.idle.hov .eye{animation:hoverEye .45s both}
+.p.idle.hov .es{animation:none}
+.p.idle.hov .ew{animation:none;transform:translate(var(--lx,18px),var(--ly,-8px));transition:transform .14s cubic-bezier(.2,.9,.2,1)}
+@keyframes hop{0%{transform:translateY(0)}45%{transform:translateY(-34px)}100%{transform:translateY(-14px)}}
+@keyframes hoverEye{0%{transform:scaleY(1)}12%{transform:scaleY(.12)}30%{transform:scaleY(1.24)}50%,100%{transform:scaleY(1.1)}}
+@keyframes hoverLook{0%,10%{transform:translate(0,0)}30%{transform:translate(24px,-12px)}45%,100%{transform:translate(18px,-8px)}}
+/* 3 点击：身体压扁的同时眼睛一挤，弹回时眼睛睁得比平时大一点 */
+.s-press .body{animation:squash 1.4s cubic-bezier(.34,1.56,.64,1) infinite}
+.s-press .eye{animation:pressEye 1.4s infinite}
+@keyframes squash{0%,30%{transform:scale(1,1)}38%{transform:scale(1.1,.86)}55%{transform:scale(.96,1.05)}68%,100%{transform:scale(1,1)}}
+@keyframes pressEye{0%,30%{transform:scale(1,1)}37%{transform:scale(1.15,.14)}50%{transform:scale(.92,1.24)}62%,100%{transform:scale(1,1)}}
+/* 4 工作中：像在读东西——眯眼，一跳一跳往右读，读完一行快速跳回左边、往下一行；偶尔眨眼 */
+.s-work .ew,.p.work .ew{animation:read 2.4s infinite}
+.s-work .es,.p.work .es{animation:readSmear 2.4s infinite}
+.s-work .eye,.p.work .eye{animation:workBlink 4.8s infinite}
+.s-work .body,.p.work .body{animation:bob 2.4s infinite ease-in-out}
+@keyframes read{0%,14%{transform:translate(-26px,-16px);animation-timing-function:cubic-bezier(.2,.9,.2,1)}
+ 18%,32%{transform:translate(-6px,-16px);animation-timing-function:cubic-bezier(.2,.9,.2,1)}
+ 36%,50%{transform:translate(14px,-16px);animation-timing-function:cubic-bezier(.2,.9,.2,1)}
+ 54%,70%{transform:translate(32px,-16px);animation-timing-function:cubic-bezier(.3,.8,.2,1)}
+ 78%,92%{transform:translate(-26px,-4px);animation-timing-function:ease-in-out}
+ 100%{transform:translate(-26px,-16px)}}
+@keyframes readSmear{0%,14%,19%,32%,37%,50%,55%,70%,80%,100%{transform:scale(1,1)}16%,34%,52%{transform:scale(1.16,.88)}74%{transform:scale(1.3,.8)}}
+@keyframes workBlink{0%,40%,44%,100%{transform:scaleY(.78)}42%{transform:scaleY(.08)}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+/* 5 做完：眼睛一闭、蹦出笑眼（先撑大再回），身体蹲-跳-落地，笑眼再颠两下 */
+.s-done .body{animation:jump 2.6s infinite}
+.s-done .eye{animation:closeEye 2.6s infinite}
+.s-done .happy path{animation:openSmile 2.6s infinite}
+.s-done .happy{animation:giggle 2.6s infinite}
+@keyframes jump{0%{transform:translateY(0) scale(1,1);animation-timing-function:ease-out}10%{transform:translateY(0) scale(1.08,.9);animation-timing-function:cubic-bezier(.2,.7,.3,1)}24%{transform:translateY(-70px) scale(.95,1.06);animation-timing-function:cubic-bezier(.6,0,.9,.4)}34%{transform:translateY(0) scale(1.07,.92);animation-timing-function:cubic-bezier(.34,1.56,.64,1)}44%,100%{transform:translateY(0) scale(1,1)}}
+@keyframes closeEye{0%,8%{transform:scale(1,1)}14%{transform:scale(1.2,0)}93%{transform:scale(1,0)}100%{transform:scale(1,1)}}
+@keyframes openSmile{0%,14%{transform:scale(.6,0)}22%{transform:scale(1.2,1.35)}30%,90%{transform:scale(1,1)}96%,100%{transform:scale(1,0)}}
+@keyframes giggle{0%,40%{transform:translateY(0)}46%{transform:translateY(-14px)}52%{transform:translateY(0)}58%{transform:translateY(-9px)}64%,100%{transform:translateY(0)}}
+/* 入口里的做完只播一次，停在笑眼 */
+.p.done .body{animation:jump 1.4s 1 both}.p.done .eye{animation:closeEye 1.4s 1 both;animation-range:normal}
+.p.done .happy path{animation:openSmileOnce 1.4s 1 both}.p.done .happy{animation:giggle 1.4s 1 both}
+@keyframes openSmileOnce{0%,14%{transform:scale(.6,0)}22%{transform:scale(1.2,1.35)}30%,100%{transform:scale(1,1)}}
+.p.done .eye{animation-name:closeEyeOnce}
+@keyframes closeEyeOnce{0%,8%{transform:scale(1,1)}14%,100%{transform:scale(1.2,0)}}
+.p:active:not(.work) .body{animation:squash .32s cubic-bezier(.34,1.56,.64,1) both!important}
+.p:active:not(.work) .eye{animation:pressEye .32s both!important}
+
+/* ===== 补充 7 个状态 ===== */
+.ch .bodyw{transform-box:fill-box;transform-origin:50% 100%}
+/* 6 面板打开：眼睛一跳转向右边的面板，停住，眨一下 */
+.s-open .ew{animation:openLook 3s infinite}.s-open .es{animation:openSmear 3s infinite}.s-open .eye{animation:openBlink 3s infinite}
+@keyframes openLook{0%,10%{transform:translate(0,0);animation-timing-function:cubic-bezier(.2,.9,.2,1)}13%,88%{transform:translate(32px,2px);animation-timing-function:ease-in-out}100%{transform:translate(0,0)}}
+@keyframes openSmear{0%,10%,15%,100%{transform:scale(1,1)}12%{transform:scale(1.25,.82)}}
+@keyframes openBlink{0%,48%,52%,100%{transform:scaleY(1)}50%{transform:scaleY(.08)}}
+/* 7 有建议：眼睛「叮」一下睁大，往左下瞟向输入框，再看回来，身体点一下 */
+.s-suggest .ew{animation:sugLook 2.8s infinite}.s-suggest .eye{animation:sugEye 2.8s infinite}.s-suggest .body{animation:sugNod 2.8s infinite}
+@keyframes sugEye{0%,4%{transform:scale(1,1)}10%{transform:scale(1.18,1.3)}18%,70%{transform:scale(1.06,1.1)}78%,100%{transform:scale(1,1)}}
+@keyframes sugLook{0%,18%{transform:translate(0,0);animation-timing-function:cubic-bezier(.2,.9,.2,1)}22%,46%{transform:translate(-28px,18px);animation-timing-function:cubic-bezier(.2,.9,.2,1)}50%,58%{transform:translate(0,0);animation-timing-function:cubic-bezier(.2,.9,.2,1)}62%,80%{transform:translate(-28px,18px);animation-timing-function:ease-in-out}90%,100%{transform:translate(0,0)}}
+@keyframes sugNod{0%,4%{transform:translateY(0)}9%{transform:translateY(-16px)}15%,100%{transform:translateY(0)}}
+/* 8 等你确认：看着你，慢慢眨眼，头轻轻歪一下 */
+.s-wait .ew{transform:translate(0,6px)}.s-wait .eye{animation:waitBlink 4s infinite}.s-wait .body{animation:tilt 4s infinite ease-in-out}
+@keyframes waitBlink{0%,30%,40%,100%{transform:scaleY(1)}35%{transform:scaleY(.08)}}
+@keyframes tilt{0%,50%,100%{transform:rotate(0)}62%,84%{transform:rotate(-6deg)}}
+/* 9 失败：眼睛缩小、往下垂，身体左右抖三下，然后停住 */
+.s-fail .ew{animation:failLook 3s infinite}.s-fail .eye{animation:failEye 3s infinite}.s-fail .body{animation:shake 3s infinite}
+@keyframes failEye{0%,6%{transform:scale(1,1)}14%,90%{transform:scale(.9,.55)}100%{transform:scale(1,1)}}
+@keyframes failLook{0%,6%{transform:translate(0,0)}14%,90%{transform:translate(0,22px)}100%{transform:translate(0,0)}}
+@keyframes shake{0%,14%{transform:translateX(0)}17%{transform:translateX(-14px)}21%{transform:translateX(12px)}25%{transform:translateX(-8px)}29%{transform:translateX(4px)}33%,100%{transform:translateX(0)}}
+/* 10 没发现问题：不跳，点一下头，眼睛弯成笑眼停一会儿 */
+.s-clear .body{animation:nod 2.6s infinite}.s-clear .eye{animation:clearEye 2.6s infinite}.s-clear .happy path{animation:clearSmile 2.6s infinite}
+@keyframes nod{0%,10%{transform:translateY(0)}18%{transform:translateY(14px) scale(1.03,.97)}28%{transform:translateY(0)}36%{transform:translateY(8px)}44%,100%{transform:translateY(0)}}
+@keyframes clearEye{0%,14%{transform:scaleY(1)}20%,74%{transform:scaleY(0)}82%,100%{transform:scaleY(1)}}
+@keyframes clearSmile{0%,18%{transform:scaleY(0)}26%,72%{transform:scaleY(1)}78%,100%{transform:scaleY(0)}}
+/* 11 第一次打开：从下面冒出来，眨两下，往左右各看一眼 */
+.s-hello .body{animation:popUp 3.6s infinite}.s-hello .eye{animation:helloBlink 3.6s infinite}.s-hello .ew{animation:helloLook 3.6s infinite}.s-hello .es{animation:helloSmear 3.6s infinite}
+@keyframes popUp{0%{transform:translateY(90px) scale(.4,.4);opacity:0;animation-timing-function:cubic-bezier(.34,1.56,.64,1)}14%{transform:translateY(0) scale(1,1);opacity:1}88%{transform:translateY(0) scale(1,1);opacity:1}96%,100%{transform:translateY(90px) scale(.4,.4);opacity:0}}
+@keyframes helloBlink{0%,16%,19%,21%,24%,100%{transform:scaleY(1)}17.5%,22.5%{transform:scaleY(.08)}}
+@keyframes helloLook{0%,30%{transform:translate(0,0);animation-timing-function:cubic-bezier(.2,.9,.2,1)}33%,45%{transform:translate(-28px,0);animation-timing-function:cubic-bezier(.2,.9,.2,1)}48%,60%{transform:translate(28px,0);animation-timing-function:cubic-bezier(.2,.9,.2,1)}63%,100%{transform:translate(0,0)}}
+@keyframes helloSmear{0%,30%,35%,46%,50%,61%,65%,100%{transform:scale(1,1)}32%,47%,62%{transform:scale(1.22,.84)}}
+/* 12 你在输入：往下看输入框，眼睛跟着字一点点往右，回行时跳回 */
+.s-typing .ew{animation:typeLook 2.4s infinite}.s-typing .eye{transform:scaleY(.85)}
+@keyframes typeLook{0%{transform:translate(-26px,20px)}10%{transform:translate(-18px,20px)}20%{transform:translate(-10px,20px)}30%{transform:translate(-2px,20px)}40%,48%{transform:translate(6px,20px)}58%{transform:translate(14px,20px)}68%{transform:translate(22px,20px)}78%,86%{transform:translate(30px,20px);animation-timing-function:cubic-bezier(.2,.9,.2,1)}90%,100%{transform:translate(-26px,20px)}}
+@media (prefers-reduced-motion:reduce){.ch *{animation:none!important}}
+/* 演示条 */
+.nav{background:#fff;border:1px solid #dfe3e8;border-radius:10px;height:64px;display:flex;align-items:center;justify-content:flex-end;gap:10px;padding:0 24px}
+.ib{width:32px;height:32px;border-radius:4px;background:#f3f3f3}.cta{height:32px;padding:0 12px;border:1px solid #1a2330;border-radius:4px;display:grid;place-items:center;font:500 13px Manrope,sans-serif}.cta.b{background:#5F41CF;color:#fff;border-color:#5F41CF}
+.hint{color:#6b7480;font-size:13px;margin:8px 0 0}
+table{width:100%;border-collapse:collapse;background:#fff;border:1px solid #dfe3e8;border-radius:10px;overflow:hidden;font-size:13.5px}
+th,td{padding:10px 12px;border-top:1px solid #eceff2;text-align:left;vertical-align:top}th{background:#fafbfc;color:#6b7480;font-weight:500;border-top:0}td:first-child{font-weight:600;white-space:nowrap}
+</style>
+<main>
+<h1>Atlas Agent 角色 · 微动效（眼睛加强版）</h1>
+<p class="meta">12/13 · 基于入口样式 F（完整 A + 大胶囊眼）· 在上一版基础上重做眼睛：快速扫视（眼睛跳过去再停住）、移动时拉长的拖影、右眼比左眼慢 40ms、双眨眼、跟着鼠标看 · 网页里的动画就是实际效果</p>
+
+<h2>基础五个状态</h2>
+<div class="row" id="states"></div>
+
+<h2>补充状态</h2>
+<div class="row" id="states2"></div>
+
+<h2>在顶栏里试一下</h2>
+<div class="nav"><span class="p" id="demo"></span><span class="ib"></span><span class="ib"></span><span class="ib"></span><span class="ib"></span><span class="cta">CONTACT</span><span class="cta b">LOG IN</span></div>
+<p class="hint">鼠标移上去看悬停；点一下开始「工作中」，3 秒后变成「做完」；做完后再点一下回到平时。</p>
+
+<h2>参数</h2>
+<table>
+<tr><th>状态</th><th>什么时候</th><th>动作</th><th>时长 / 缓动</th><th>循环</th></tr>
+<tr><td>平时</td><td>面板关着、Agent 没在做事</td><td>双眨眼；快速往左瞟、往右上瞟，各停一会儿；回正后单眨一次，再往下看你一眼</td><td>一轮 6s；每次瞟 90ms 到位，cubic-bezier(.2,.9,.2,1)；眨眼 70ms 闭、70ms 开</td><td>一直循环</td></tr>
+<tr><td>悬停</td><td>鼠标移到入口上</td><td>先快速眨一下，再睁到 1.24 倍回落到 1.1 倍，看向右边的文字；在顶栏里眼睛跟着鼠标转</td><td>450ms，回弹 cubic-bezier(.34,1.56,.64,1)；跟随鼠标 140ms</td><td>一次，移开后回平时</td></tr>
+<tr><td>点击</td><td>按下入口</td><td>身体压扁时眼睛被挤成一条线，弹回时眼睛略微撑大</td><td>320ms，回弹</td><td>一次</td></tr>
+<tr><td>工作中</td><td>扩写、质检进行中</td><td>眯到 0.78，往右上方「读」：一跳一跳往右，读完一行快速跳回左边、往下一点，再回到这一行开头；4.8s 眨一次</td><td>一行 2.4s；每跳 100ms，停 340ms；身体轻晃 8 单位</td><td>一直循环，直到做完</td></tr>
+<tr><td>做完</td><td>结果出来、面板关着</td><td>眼睛一闭，笑眼先撑到 1.35 倍再回正；身体蹲、跳、落地；落地后笑眼再颠两下；右上角出现小点</td><td>1.4s；笑眼回弹 cubic-bezier(.34,1.56,.64,1)</td><td>一次，停在笑眼，点开面板后回平时</td></tr>
+<tr><td>面板打开</td><td>点入口打开右侧面板</td><td>眼睛快速转向右边的面板并停住，眨一下</td><td>转向 90ms，cubic-bezier(.2,.9,.2,1)</td><td>落定后保持</td></tr>
+<tr><td>有建议</td><td>智能优化标出要跟着改的词</td><td>眼睛睁大到 1.18 × 1.3 再回落，往左下瞟向输入框两次；身体点一下</td><td>2.8s 一轮</td><td>循环到接受或清除</td></tr>
+<tr><td>等你确认</td><td>生成参考图、直接剪掉等要确认的操作</td><td>看着用户，慢眨眼，头往左歪 6°</td><td>4s 一轮，ease-in-out</td><td>循环到确认</td></tr>
+<tr><td>失败</td><td>服务调不通，给「重试」</td><td>眼睛缩到 0.9 × 0.55、往下垂；身体左右抖 3 下，幅度递减</td><td>抖动 600ms</td><td>一次，停在垂眼，重试后回工作中</td></tr>
+<tr><td>没发现问题</td><td>质检结束，没有要修的</td><td>点两下头，眼睛弯成笑眼约 1.4s</td><td>1.2s 动作</td><td>一次，之后回平时</td></tr>
+<tr><td>第一次打开</td><td>第一次打开面板，出介绍和快捷问题</td><td>从 0.4 倍冒出回弹到 1 倍，眨两下，往左、往右各看一眼</td><td>冒出 500ms，回弹 cubic-bezier(.34,1.56,.64,1)</td><td>只播一次</td></tr>
+<tr><td>你在输入</td><td>用户在面板输入框打字</td><td>往下看、眯到 0.85，眼睛一格格往右移，回行快速跳回</td><td>跟随按键；停 1s 回平时</td><td>跟随输入</td></tr>
+<tr><td>所有状态</td><td>—</td><td>眼睛移动时横向拉长、纵向变扁（拖影）；右眼比左眼慢 40ms</td><td>拖影 1.22 × 0.84，持续约 100ms</td><td>—</td></tr>
+<tr><td>减少动效</td><td>系统打开「减少动态效果」</td><td>不播任何动画，只换表情</td><td>—</td><td>—</td></tr>
+</table>
+<p class="hint">位移都按角色自身大小写（入口里角色 26px，跳起高度约 2px）。</p>
+</main>
+<script>
+const P='M423 31L43 761C218.997 691.732 360.94 681.611 488.561 687.62L430.32 559.523C404.859 556.992 331.023 556.992 296.015 566.165L423 400C423 400 613.955 697.742 614.273 697.742C651.191 703.435 749.533 736.329 803 761L423 31Z';
+let n=0;
+function ch(cls){const id='g'+(n++);return `<svg class="ch ${cls}" viewBox="0 0 846 792"><defs><linearGradient id="${id}" x1="120" y1="60" x2="760" y2="780" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#9B6BFF"/><stop offset=".5" stop-color="#7036F0"/><stop offset="1" stop-color="#4B1FC4"/></linearGradient></defs><g class="body"><path d="${P}" fill="url(#${id})"/><g class="eyes"><g class="ew l"><g class="es l"><rect class="eye" x="349" y="200" width="64" height="120" rx="32" fill="#fff"/></g></g><g class="ew r"><g class="es r"><rect class="eye" x="433" y="200" width="64" height="120" rx="32" fill="#fff"/></g></g></g><g class="happy"><path d="M352 292a30 34 0 0 1 60 0" fill="none" stroke="#fff" stroke-width="26" stroke-linecap="round"/><path d="M434 292a30 34 0 0 1 60 0" fill="none" stroke="#fff" stroke-width="26" stroke-linecap="round"/></g></g></svg>`}
+const S=[['s-idle','1 平时','双眨眼，往左瞟、往右上瞟，再往下看你一眼','一轮 6s，循环','Atlas Agent'],['s-hover','2 悬停','先眨一下再睁大，看向右边的文字；顶栏里会跟着鼠标看','450ms，一次','Atlas Agent'],['s-press','3 点击','身体压扁时眼睛一挤，弹回时睁大','320ms，一次','Atlas Agent'],['s-work','4 工作中','像在读东西：眯眼一跳一跳往右读，读完跳回下一行','2.4s，循环','Checking your video<em>0:42</em>'],['s-done','5 做完','眼睛一闭蹦出笑眼，跳起落地后笑眼再颠两下','1.4s，一次后停住','5 issues found']];
+const S2=[['s-open','6 面板打开','眼睛一跳转向右边的面板，停住，眨一下','3s 一轮；落定后保持看向面板','Atlas Agent'],['s-suggest','7 有建议','「叮」一下睁大，往左下瞟向输入框，看回来再瞟一次','2.8s，循环到用户接受或清除','Atlas Agent'],['s-wait','8 等你确认','看着你，慢慢眨眼，头轻轻歪一下，不催','4s，循环到用户确认','Atlas Agent'],['s-fail','9 失败','眼睛缩小往下垂，身体抖三下后停住','600ms 一次，之后保持','Atlas Agent'],['s-clear','10 没发现问题','不跳：点两下头，眼睛弯成笑眼停一会儿','1.2s 一次，之后回平时','No issues to fix'],['s-hello','11 第一次打开','从下面冒出来，眨两下，往左右各看一眼','1.6s 一次（只在第一次打开）','Atlas Agent'],['s-typing','12 你在输入','往下看输入框，眼睛跟着字一点点往右，回行跳回','跟随输入，停止输入 1s 后回平时','Atlas Agent']];
+document.getElementById('states2').innerHTML=S2.map(([c,t,d,k,l])=>`<div class="card"><b>${t}</b><div class="stage">${ch(c)}</div><div class="pillrow"><span class="p" style="pointer-events:none">${ch(c)}${l}</span></div><p>${d}</p><p class="k">${k}</p></div>`).join('');
+document.getElementById('states').innerHTML=S.map(([c,t,d,k,l])=>`<div class="card"><b>${t}</b><div class="stage">${ch(c)}</div><div class="pillrow"><span class="p ${c==='s-done'?'done':c==='s-work'?'work':c==='s-idle'?'idle':''}" style="pointer-events:none">${ch(c)}${l}${c==='s-done'?'<i class="dot"></i>':''}</span></div><p>${d}</p><p class="k">${k}</p></div>`).join('');
+const demo=document.getElementById('demo');let st='idle',t0,tm;
+function render(){demo.className='p '+st;demo.innerHTML=ch('')+(st==='work'?'Checking your video<em>0:00</em>':st==='done'?'5 issues found':'Atlas Agent')+'<i class="dot"></i>';}
+render();
+demo.onmouseenter=()=>demo.classList.add('hov');demo.onmouseleave=()=>{demo.classList.remove('hov');demo.style.removeProperty('--lx');demo.style.removeProperty('--ly')};
+document.addEventListener('mousemove',e=>{if(!demo.classList.contains('hov'))return;const r=demo.querySelector('svg').getBoundingClientRect();const dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2);const d=Math.hypot(dx,dy)||1,k=Math.min(1,d/60);demo.style.setProperty('--lx',(dx/d*30*k).toFixed(1)+'px');demo.style.setProperty('--ly',(dy/d*22*k).toFixed(1)+'px');});
+demo.onclick=()=>{if(st==='idle'){st='work';render();t0=Date.now();tm=setInterval(()=>{const s=Math.floor((Date.now()-t0)/1000);const e=demo.querySelector('em');if(e)e.textContent='0:'+String(s).padStart(2,'0');if(s>=3){clearInterval(tm);st='done';render();}},200);}else if(st==='done'){st='idle';render();}};
+</script></html>
